@@ -1,0 +1,98 @@
+<div align="center">
+
+# StepX Neo 临时 Root · Root 暴露面收敛 · Vector(LSPosed) 研究记录
+
+**PZ261A / pandora / SM8845 · Android 16 · 内核 `6.12.58-android16-6-g6eb1fd3c6de8-ab33-4k`**
+
+![License](https://img.shields.io/badge/license-GPL--2.0-blue)
+![Status](https://img.shields.io/badge/status-%E7%A0%94%E7%A9%B6%E8%AE%B0%E5%BD%95%C2%B7%E5%AE%9E%E6%9C%BA%E9%AA%8C%E8%AF%81-orange)
+![Scope](https://img.shields.io/badge/scope-%E4%BB%85%E9%99%90%E6%9C%AC%E4%BA%BA%E6%8E%88%E6%9D%83%E8%AE%BE%E5%A4%87-red)
+
+简体中文 · English（待补）
+
+</div>
+
+---
+
+> [!WARNING]
+> 本仓库仅面向**你本人拥有并有权处置的设备**上的安全研究与兼容性维护。
+> 不提供代 root、远程协助、或针对任何第三方服务安全控制的绕过服务。
+> 公开使用前请先读 [授权使用条款](docs/AUTHORIZED-USE.md) 与 [风险与法律规范确认](docs/RISK-AND-LEGAL.md)。
+
+## 这是什么
+
+一条在**Bootloader 锁死、无 fastboot 通道**的量产机上成立的三段链路，全部在本机实机验证并留有证据：
+
+| 段 | 做了什么 | 状态 | 关键限制 |
+|---|---|---|---|
+| 1. 临时 root | 用 CVE-2026-99491（wacom HID sibling `touch_input` UAF）取得内核任意写，late-load KernelSU LKM | ✅ 实机验证 | 不跨重启；每 boot 只有一次点火机会 |
+| 2. 暴露面收敛 | `su_compat` 路径重定向、`selinux_hide`、mount namespace / DenyList、包名黑名单核对 | ✅ 实机验证 | 与「管理器必须装着」存在结构性矛盾 |
+| 3. Vector(LSPosed) | Zygisk-Next/NeoZygisk 注入 + Vector daemon + 框架注入 system_server | ✅ 实机验证 | 临时 root 下不自启，每次开机需按固定顺序拉起 |
+
+本仓库是**独立研究记录**，不是参考仓库的 fork。方法、目录组织与设备适配思路参考了 [wsztdd-ui/StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) 与上游 [woshigenm/CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO)（均 GPL-2.0），差异见 [NOTICE.md](NOTICE.md)。
+
+## 本机事实（adb / 设备节点读取，非文档推断）
+
+| 项 | 值 |
+|---|---|
+| 机型 | `PZ261A` / `pandora` / SM8845 / Android 16 (SDK 36) |
+| 系统 | `BQ2A.260122.002-BP2A.250705.008 release-keys`，incremental **33** |
+| 内核 | `6.12.58-android16-6-g6eb1fd3c6de8-ab33-4k`（clang 19.0.1 / kleaf） |
+| Bootloader | `verifiedbootstate=green`、`flash.locked=1`、slot `_b` |
+| fastboot | **不可用**：`adb reboot bootloader` 后 USB 完全不枚举（已实测，多头/多线/多主机复现） |
+| 恢复通道 | 只有系统内 adb / 安全模式 / 恢复出厂；**没有** fastboot 兜底 |
+| 临时 root 产物 | `su -c id` → `uid=0(root) context=u:r:ksu:s0`，KernelSU 模块 live |
+
+## 目录结构
+
+```
+README.md                 本文件
+LICENSE                   GPL-2.0（与上游一致）
+NOTICE.md                 第三方组件、许可与不随包分发项
+SECURITY.md               漏洞披露与协作边界
+docs/
+  RISK-AND-LEGAL.md       ★ 风险与法律规范确认（发布前必读）
+  AUTHORIZED-USE.md       授权使用条款（设备白名单与禁止用途）
+  CONTENT-POLICY.md       内容分级与发布清单（A/B/C 三类）
+  PUBLISH-CHECKLIST.md    公开前 go/no-go 检查表
+  ROOT_临时root手册.md     从零/日常重打 root 的完整流程
+  VECTOR_LSPosed手册.md    临时 root 下 Vector 的启动序列与两个「未激活」根因
+  HIDING_暴露面收敛.md     隐藏 root 的机制说明与自测方法
+  AUDIO_HAL_软重启修复.md   框架重启拖死音频 HAL 的根因与 bind 补丁
+device/
+  profile.json            本机内核 profile（地址/偏移，不含厂商二进制）
+  ko-syms.txt             KernelSU late-load 所需 261 符号表
+scripts/
+  enable-vector.sh        开机后拉起 monitor → sepolicy → daemon → zygote
+  audio_softreboot_fix.sh 音频 HAL bind 补丁（会话内有效）
+  prepko.sh               从本机已装管理器提取 ksud 并生成 per-manager profile
+```
+
+## 已验证 / 未验证（不要混用）
+
+**已验证**
+
+- 临时 root 点火成功，`oracle hit` → `swap 1` → `ksu ready` 全链路；失败路径（`oracle miss`）也复现过。
+- ab33 与参考库的 ab26 内核布局一致：260 个符号地址逐条相同，仅新增 `ksys_unshare`（模块 UND 需要）。
+- Vector 2.2 (3080) 在临时 root 下激活；健康三项（SELinux 策略 / 系统框架注入 / Dex 优化器包装）全绿。
+- 框架重启必然拖死 `audiohalservice.qti`；bind 补丁可规避（冷启动自动还原）。
+- `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 对 Duck/Momo 的判据有效。
+
+**未验证 / 结构性不可行**
+
+- 持久化 root：BL 锁死 + 无 fastboot，**不可行**；任何「刷 boot/init_boot」的方案在本机都不成立。
+- Vector 开机自启：临时 root 在 zygote 之后才存在，**注入窗口已关闭**；唯一入口是重启框架。
+- 隐藏 root 与「管理器 UI 可用」同时成立：当前无解，只能二选一（见 HIDING 文档）。
+- 其他固件版本（ab26 以外的增量）：profile 未逐版验证，换版本必须重跑 `adapt.py`。
+
+## 不随库分发
+
+`update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
+
+## 许可
+
+本仓库整理、适配脚本与文档以 **GPL-2.0** 发布（与上游一致）；第三方组件遵循其原始许可，见 [NOTICE.md](NOTICE.md)。
+
+## 免责声明
+
+本项目仅供**你本人拥有并授权的设备**上的安全研究与兼容性维护。CVE-2026-99491 已在上游修复（6.12.117），本记录只对 `6.12.58-android16-6-g6eb1fd3c6de8-ab33-4k` 做过实机验证。不得用于未授权设备的入侵、破坏、规避安全控制或任何非法用途。因使用本资料造成的一切后果由使用者自行承担。

@@ -1,0 +1,46 @@
+# 固件 / 镜像 / 大文件（厂商版权，禁止入库）
+update.zip
+*.zip
+*.img
+Image
+vmlinux.elf
+vmlinux.btf
+payload.bin
+
+# 专有二进制
+ksud
+manager.apk
+*.apk
+!apk/README.md
+
+# 密钥与凭据
+.env
+.env.*
+*.key
+*.pem
+*.jks
+*.keystore
+
+# 日志与运行时
+*.log
+logcat*.txt
+dmesg*.txt
+app_run_logs/
+evidence/
+runs/
+
+# 本机路径与编辑器
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# 临时产物
+tmp/
+out/
+dist/

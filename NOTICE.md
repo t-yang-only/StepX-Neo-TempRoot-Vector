@@ -1,0 +1,48 @@
+# NOTICE · 第三方组件、许可与排除项
+
+## 第三方组件与许可
+
+| 组件 | 位置 | 许可 | 说明 |
+|---|---|---|---|
+| woshigenm / CVE-2026-99491-FANXIAOCHAO | 引用其方法与结构 | **GPL-2.0** | 利用链上游源码与根因分析 |
+| wsztdd-ui / StepX-Neo-CVE-2026-99491 | 目录组织与方法参考 | **GPL-2.0** | 设备适配层的公开研究记录 |
+| KernelSU / SukiSU（内核模块） | 由用户自备或 Releases | **GPL-2.0** | 预编译模块遵循其项目许可 |
+| NeoZygisk（JingMatrix） | 第三方模块 | 按其仓库许可 | Zygote 注入实现 |
+| Vector（JingMatrix） | 第三方模块 | 按其仓库许可 | Xposed 兼容框架 |
+| Zygisk-Next | 第三方模块 | 按其仓库许可 | Zygisk 实现 |
+| jing032-ai/pd2505-oneroot | 未收录 | GPL-2.0（据上游声明） | 一键壳 App 的参考实现 |
+
+> 本仓库自有部分（整理、适配脚本、文档）以 **GPL-2.0** 发布。第三方组件各自遵循原始许可；本仓库不重新许可它们。
+
+## 明确不随库分发的内容
+
+| 内容 | 原因 | 如何自备 |
+|---|---|---|
+| `update.zip`（完整 OTA） | 厂商固件版权 + 体积 | 从设备/官方渠道获取 |
+| `boot.img` / `Image` | 厂商内核二进制（版权） | 从自己的 OTA `payload.bin` 提取 |
+| `vmlinux.elf` / `vmlinux.btf` | 由厂商内核派生的符号/BTF | 用 kallsyms 从 `Image` 恢复 |
+| 管理器 `ksud` / `manager.apk` | 专有 | `prepko.sh` 运行时从你自己的管理器提取 |
+| 设备运行日志、截图 | 含序列号/路径，隐私 | 无（不公开） |
+
+## 本机固件与产物校验（供自备核对）
+
+```
+Kernel release : 6.12.58-android16-6-g6eb1fd3c6de8-ab33-4k
+
+boot.img       : cec2dc146260d44742e205a1bc1ad075440156bb99ddb03d336d1eccd80406c2
+Image          : 3798174524b68b36f591d6a4617b9ae7ae2a24c05711842b1d8ba9c37e634ac3
+vmlinux.elf    : 2047e936f2924ab3e35ecfaff11872c0daba0a80ebc96ab70525a810ec5c64f3
+ko-syms.txt    : f1b070fb008657b51fd46fd6b81fb909ab103a6e36a0ddac629073746f2d00cb
+profile.json   : a53647563d35d361f20c0dc020e9acbedb67b31d8be42967c555fb9456ae40e2
+```
+
+> 上述哈希来自本机 `D:\moblie\work\deliver\SHA256SUMS.txt`，随内容更新时同步修订。
+
+## 脱敏说明
+
+公开前已移除或替换：设备 ADB 序列号、个人绝对路径、内网地址、运行时日志、账号信息。
+技术内容（内核地址、符号、偏移、CVE 编号）保留，以保证可复现性——这些数据换设备/换内核版本即失效。
+
+## 版权归属
+
+「StepX」「PZ261A」「KernelSU」「Vector」「NeoZygisk」「Zygisk-Next」等名称与商标归各自权利人。本仓库与上述厂商/项目无隶属关系，未获其背书。
