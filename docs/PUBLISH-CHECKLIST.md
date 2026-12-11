@@ -38,6 +38,10 @@
 - [ ] E1 账号已开 2FA。
 - [ ] E2 公开仓 Settings → Code security：**Push Protection** 已开。
 - [ ] E3 Secret scanning 已开（含 push protection）。
+
+> 实测（2026-12-12）：**私有仓不支持 secret scanning**，API 返回 `422 Secret scanning is not available for this repository.`。
+> 也就是说，公开前的唯一防线是本地扫描（本文件 A/B 段 + CONTENT-POLICY §3）；Push Protection 只能保护**公开之后**的推送。
+> 顺序因此固定为：本地扫描干净 → 公开首发布 → 立刻开 Push Protection。
 - [ ] E4 Actions 不允许来自 fork 的 PR 自动运行（Settings → Actions → Fork pull request workflows）。
 - [ ] E5 分支保护：main 禁止 force-push（或明确接受）。
 - [ ] E6 仓库描述与 topics 不含敏感词。
