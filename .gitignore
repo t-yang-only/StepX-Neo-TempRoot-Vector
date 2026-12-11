@@ -7,6 +7,18 @@ vmlinux.elf
 vmlinux.btf
 payload.bin
 
+# 字库 / 字体（授权链复杂，一律不入库）
+*.ttf
+*.otf
+*.ttc
+*.woff
+*.woff2
+*.eot
+
+# 图片资源：不整目录忽略，但入库前必须去 EXIF 并核对授权（见 docs/CONTENT-POLICY.md §7）
+*.psd
+*.ai
+
 # 专有二进制
 ksud
 manager.apk

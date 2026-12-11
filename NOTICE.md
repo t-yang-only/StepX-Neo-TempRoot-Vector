@@ -36,7 +36,7 @@ ko-syms.txt    : f1b070fb008657b51fd46fd6b81fb909ab103a6e36a0ddac629073746f2d00c
 profile.json   : a53647563d35d361f20c0dc020e9acbedb67b31d8be42967c555fb9456ae40e2
 ```
 
-> 上述哈希来自本机 `D:\moblie\work\deliver\SHA256SUMS.txt`，随内容更新时同步修订。
+> 上述哈希由本地 `SHA256SUMS.txt` 汇总（该文件不入库），随内容更新时同步修订。
 
 ## 脱敏说明
 
