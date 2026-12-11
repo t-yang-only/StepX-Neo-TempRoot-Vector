@@ -53,6 +53,7 @@ NOTICE.md                 第三方组件、许可与不随包分发项
 SECURITY.md               漏洞披露与协作边界
 docs/
   RISK-AND-LEGAL.md       ★ 风险与法律规范确认（发布前必读）
+  LEGAL-BASIS.md          ★ 合规依据：哪些条款不适用、为什么（反向法条）
   AUTHORIZED-USE.md       授权使用条款（设备白名单与禁止用途）
   CONTENT-POLICY.md       内容分级与发布清单（A/B/C 三类）
   PUBLISH-CHECKLIST.md    公开前 go/no-go 检查表
