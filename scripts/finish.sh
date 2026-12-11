@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# 前置条件：目标设备已由持有人在本人设备上取得临时 root。
+# 本脚本不提供取得 root 的手段，不下载、不生成任何提权代码。
+# 适用范围见 docs/AUTHORIZED-USE.md；对他人设备使用不在授权范围内。
 # finish.sh —— 提权成功后的收尾（exp 以 root 身份执行）
 # 顺序照抄闸门工具：permissive 窗口内先装 ksud，再装载模块，最后补阶段。
 # 只写 /data/local/tmp/oneroot 与 /data/adb，不碰任何分区。

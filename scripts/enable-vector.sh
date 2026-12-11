@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# 前置条件：目标设备已由持有人在本人设备上取得临时 root。
+# 本脚本不提供取得 root 的手段，不下载、不生成任何提权代码。
+# 适用范围见 docs/AUTHORIZED-USE.md；对他人设备使用不在授权范围内。
 # enable-vector.sh - 临时 root(stepx exp) 下把 Vector/LSPosed 拉到「已激活」的完整序列
 # 前置：exp 已就绪、zygisksu + zygisk_vector 两个模块已安装、org.matrix.vector.manager 已装
 MOD=/data/adb/modules/zygisk_vector

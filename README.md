@@ -17,7 +17,8 @@
 > [!WARNING]
 > 本仓库仅面向**你本人拥有并有权处置的设备**上的安全研究与兼容性维护。
 > 不提供代 root、远程协助、或针对任何第三方服务安全控制的绕过服务。
-> 公开使用前请先读 [授权使用条款](docs/AUTHORIZED-USE.md) 与 [风险与法律规范确认](docs/RISK-AND-LEGAL.md)。
+> 公开使用前请先读 [授权使用条款](docs/AUTHORIZED-USE.md) 与 [风险与法律规范确认](docs/RISK-AND-LEGAL.md)；
+> 法律依据与「哪些条款不适用、为什么」的逐条说明见 [合规依据](docs/LEGAL-BASIS.md)。
 
 ## 这是什么
 
@@ -88,6 +89,20 @@ scripts/
 ## 不随库分发
 
 `update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
+
+## 合规依据
+
+> 本仓库记录的是作者**本人持有**的一台 StepX Neo（`PZ261A`）在其**本人设备**上的研究过程与配置方法，不适用于任何非本人所有的设备、受管设备、租赁设备或借用设备。
+>
+> 背景漏洞为 **CVE-2026-99491**（`HID: wacom: Fix Use-After-Free in wacom_intuos_pad`），由 **Linux**（kernel.org CNA）于 **2026-11-19** 公开发布，上游内核 **6.12.117** 已修复。本仓库发布的是该已公开漏洞在特定机型上的**适配记录**，不是首次披露，也不包含利用代码、复现步骤或可用工具。
+>
+> 本仓库**不分发**：利用源码或编译产物、KernelSU 内核模块、`ksud`、`manager.apk`，以及任何厂商固件（`update.zip` / `boot.img` / `init_boot` / `Image` / `vmlinux`）。
+>
+> 临时 root **不跨重启**，设备**无 fastboot 恢复通道**；文中「暴露面收敛」仅指对本机可见性状态的自测与记录，**不针对任何具体应用，不提供绕过其安全控制或付费/授权校验的方法**。
+>
+> 自有部分以 **GPL-2.0** 发布；所引用的上游项目各自保留原许可证，本仓库不分发其代码或二进制、不重新许可其作品。
+
+逐条的法条要件比对（含「为什么这些条款不适用」）见 [docs/LEGAL-BASIS.md](docs/LEGAL-BASIS.md)。
 
 ## 许可
 

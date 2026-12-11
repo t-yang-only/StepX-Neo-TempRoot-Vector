@@ -1,4 +1,7 @@
 #!/system/bin/sh
+# 前置条件：目标设备已由持有人在本人设备上取得临时 root。
+# 本脚本不提供取得 root 的手段，不下载、不生成任何提权代码。
+# 适用范围见 docs/AUTHORIZED-USE.md；对他人设备使用不在授权范围内。
 VAI=/vendor/etc/audio/vendor_audio_interfaces.xml
 P=/data/local/tmp/vai_patched.xml
 setenforce 0 2>/dev/null

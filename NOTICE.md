@@ -4,8 +4,8 @@
 
 | 组件 | 位置 | 许可 | 说明 |
 |---|---|---|---|
-| woshigenm / CVE-2026-99491-FANXIAOCHAO | 引用其方法与结构 | **GPL-2.0** | 利用链上游源码与根因分析 |
-| wsztdd-ui / StepX-Neo-CVE-2026-99491 | 目录组织与方法参考 | **GPL-2.0** | 设备适配层的公开研究记录 |
+| [woshigenm / CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO) | 引用其方法与结构 | **GPL-2.0** | 利用链上游源码与根因分析 |
+| [wsztdd-ui / StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) | 目录组织与方法参考 | **GPL-2.0** | 设备适配层的公开研究记录 |
 | KernelSU / SukiSU（内核模块） | 由用户自备或 Releases | **GPL-2.0** | 预编译模块遵循其项目许可 |
 | NeoZygisk（JingMatrix） | 第三方模块 | 按其仓库许可 | Zygote 注入实现 |
 | Vector（JingMatrix） | 第三方模块 | 按其仓库许可 | Xposed 兼容框架 |
@@ -13,6 +13,8 @@
 | jing032-ai/pd2505-oneroot | 未收录 | GPL-2.0（据上游声明） | 一键壳 App 的参考实现 |
 
 > 本仓库自有部分（整理、适配脚本、文档）以 **GPL-2.0** 发布。第三方组件各自遵循原始许可；本仓库不重新许可它们。
+>
+> **本仓库不分发上述任何项目的代码或二进制**；引用仅为署名、许可标识与方法来源说明。
 
 ## 明确不随库分发的内容
 
