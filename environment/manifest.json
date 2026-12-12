@@ -31,7 +31,9 @@
         "apksigner verify --print-certs",
         "sha256 recorded locally"
       ],
-      "notes": "自定义构建；必须与 prepko.sh 抽出的 kernelsu_mgr.ko 同源。管理器 APK 的许可以其分发声明为准。"
+      "notes": "官方 KernelSU v3.3.1 (32680)；含 lib/arm64-v8a/libksud.so（4,990,848 B）。管理器 APK 的许可以其分发声明为准。",
+      "sha256": "b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450",
+      "size": 13637206
     },
     {
       "id": "kernelsu-lkm",
@@ -47,7 +49,9 @@
         "lsmod contains kernelsu",
         "prepko.sh generated kernelsu_mgr.ko"
       ],
-      "notes": "由管理器或上游构建；不要与不同管理器的 ko 混用。"
+      "notes": "主路径模块 500,656 B；与 device/ko-syms.txt（261 符号）同源，已在一键 APK 的 assets/kernelsu.ko 中核对同哈希。",
+      "sha256": "67c5d9e9026c52ff4c9b2e681aa81d1884160282ecef71bfa72f53e7a8c211e7",
+      "size": 500656
     },
     {
       "id": "cve-2026-99491-exp",
@@ -63,7 +67,9 @@
         "sha256 recorded locally",
         "file size and provenance recorded"
       ],
-      "notes": "仅本人拥有并有权处置的设备；本库不提供利用源码或编译产物。"
+      "notes": "仅本人拥有并有权处置的设备；本库不提供利用源码或编译产物。哈希已在一键 APK 的 assets/exp 中核对。",
+      "sha256": "d1109c7223060d87e4ddd8ffcea5f66d3e4426d42743218f812ff371064bdaab",
+      "size": 556704
     },
     {
       "id": "vector",
@@ -80,7 +86,9 @@
         "Vector UI shows 2.2 (3080) API 102",
         "logcat: Injected Vector framework into system_server"
       ],
-      "notes": "先应用 sepolicy.rule，再起 daemon；模块 id 以安装为准。"
+      "notes": "先应用 sepolicy.rule，再起 daemon；模块 id 以安装为准。",
+      "sha256": "9ee8323575d615f7b3f1076ff60b2a63a49390ef11881b52632311a37f6f79cc",
+      "size": 9316843
     },
     {
       "id": "neozygisk",
@@ -96,7 +104,9 @@
         "module.prop version",
         "KernelSU module list shows enabled"
       ],
-      "notes": "模块 id 不是 zygisksu 时改 enable-vector.sh 的 ZMOD。"
+      "notes": "模块 id 不是 zygisksu 时改 enable-vector.sh 的 ZMOD。",
+      "sha256": "93a1425c67bb89f58a0dcb9fc823ec93f6472214f221e667a70b67c6a6e061a1",
+      "size": 2401208
     },
     {
       "id": "hma",
@@ -112,7 +122,9 @@
         "HMA UI: 模块已激活 [3.8.3-520]",
         "HMA UI: 系统服务运行中 [104]"
       ],
-      "notes": "可选自测组件；不构成对任何检测产品的规避承诺。"
+      "notes": "可选自测组件；具体模板/应用清单不在本库，不构成对任何检测产品的规避承诺。",
+      "configuration": "not-included",
+      "reproduction": "mechanism-only"
     },
     {
       "id": "vendor-firmware",
@@ -150,7 +162,8 @@
     "Vector / NeoZygisk / HMA module packages or APKs",
     "vendor update.zip / boot.img / init_boot / Image / vmlinux",
     "one-click root or hiding APKs",
-    "device logs, unredacted screenshots, serial numbers, keys"
+    "device logs, unredacted screenshots, serial numbers, keys",
+    "generated kernelsu_mgr.ko (use kernelsu.ko 500,656 B for the 261-symbol path)"
   ],
   "installOrder": [
     {
@@ -160,12 +173,12 @@
     },
     {
       "step": 2,
-      "action": "push exp, profile.json, ko-syms.txt, prepko.sh, finish.sh, audio_softreboot_fix.sh",
+      "action": "push exp, artifacts/kernelsu.ko, profile.json, ko-syms.txt, prepko.sh, finish.sh, audio_softreboot_fix.sh",
       "doc": "docs/ROOT_临时root手册.md"
     },
     {
       "step": 3,
-      "action": "write mgr, run prepko.sh, then run exp with CVE99491_SPRAY=skb and the generated profile",
+      "action": "write mgr, run prepko.sh, then overwrite ko.path to /data/local/tmp/oneroot/kernelsu.ko, then run exp with CVE99491_SPRAY=skb and the generated profile",
       "doc": "docs/ROOT_临时root手册.md"
     },
     {
@@ -185,7 +198,7 @@
     },
     {
       "step": 7,
-      "action": "optional: install HMA and enable it in Vector",
+      "action": "optional: install HMA and enable it in Vector (configuration not included)",
       "doc": "docs/HIDING_暴露面收敛.md"
     }
   ],
@@ -208,7 +221,8 @@
       "name": "component-level",
       "requires": [
         "your own temporary root",
-        "same component versions"
+        "same component versions",
+        "artifact sha256 matches (artifacts.sha256)"
       ],
       "guarantees": [
         "module enablement",
@@ -222,7 +236,8 @@
       "name": "bit-identical",
       "requires": [
         "same exp / kernelsu.ko / manager builds",
-        "recorded sha256 and provenance"
+        "recorded sha256 and provenance",
+        "ko.path points to kernelsu.ko (500,656 B)"
       ],
       "guarantees": [
         "same sample set"
@@ -242,6 +257,22 @@
     "docs/ROOT_临时root手册.md",
     "docs/VECTOR_LSPosed手册.md",
     "docs/HIDING_暴露面收敛.md",
-    "docs/AUDIO_HAL_软重启修复.md"
+    "docs/AUDIO_HAL_软重启修复.md",
+    "environment/ARTIFACTS.md",
+    "environment/artifacts.sha256",
+    "environment/preflight.sh"
+  ],
+  "artifactChecksums": "artifacts.sha256",
+  "artifactProvenance": "ARTIFACTS.md",
+  "preflight": "preflight.sh",
+  "generatedArtifacts": [
+    {
+      "id": "kernelsu-mgr-ko",
+      "path": "artifacts/kernelsu_mgr.ko",
+      "sha256": "7e25d68419d08535d35e3630d9f0ff1a08e97a7026d36e878991eecb13554d9f",
+      "size": 404928,
+      "producedBy": "scripts/prepko.sh",
+      "note": "404,928 B；与 device/ko-syms.txt（261 符号）不配对。主路径必须把 ko.path 指向 artifacts/kernelsu.ko（500,656 B）。"
+    }
   ]
 }

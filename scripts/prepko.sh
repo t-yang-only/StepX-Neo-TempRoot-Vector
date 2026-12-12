@@ -111,6 +111,8 @@ fi
 MAGIC=$(od -An -tx1 -N4 "$KO" 2>/dev/null | tr -d ' \n')
 if [ "$MAGIC" = "7f454c46" ]; then
   SZ=$(wc -c < "$KO" 2>/dev/null | tr -d ' ')
+  # 注意：本 ko 与 device/ko-syms.txt（261 符号）不是同一套。
+  # 使用随包 kernelsu.ko 时，点火前把 ko.path 覆盖为 $D/kernelsu.ko。
   echo "$KO" > "$D/ko.path"
   echo "[prepko] ok manager=$MGR lib=$NAME ko=${SZ}B"
   exit 0

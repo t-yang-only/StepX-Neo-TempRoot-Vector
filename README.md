@@ -96,6 +96,9 @@ scripts/
 environment/
   README.md               复现环境：版本、来源、安装顺序、校验（不含软件本体）
   manifest.json           机器可读的版本锁定与分发状态
+  ARTIFACTS.md            精确载荷、哈希、来源与 ko 配对陷阱
+  artifacts.sha256        5 个必需载荷的 SHA-256（载荷本身不入库）
+  preflight.sh            只读预检：设备基线、管理器、载荷哈希、ko.path
 ```
 
 ## 已验证 / 未验证（不要混用）
@@ -119,7 +122,7 @@ environment/
 
 `update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
 
-复现所需的软件版本、上游来源、安装顺序与校验方式见 [environment/README.md](environment/README.md)；软件本体仍按 B/C 类政策不随库分发。
+复现所需的软件版本、上游来源、安装顺序与校验方式见 [environment/README.md](environment/README.md)；精确载荷哈希与 ko 配对见 [environment/ARTIFACTS.md](environment/ARTIFACTS.md)；软件本体仍按 B/C 类政策不随库分发。
 
 ## 合规依据
 

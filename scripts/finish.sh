@@ -48,8 +48,10 @@ if [ ! -x "$KS" ]; then
   audiofix
   exit 0
 fi
-KO=$D/kernelsu_mgr.ko
-[ -s "$KO" ] || KO=$D/kernelsu.ko
+# 优先随包 500,656 B 模块：它与 device/ko-syms.txt（261 符号）同源；
+# prepko 抽出的 404,928 B 模块需要另一张符号表，只能作为回退。
+KO=$D/kernelsu.ko
+[ -s "$KO" ] || KO=$D/kernelsu_mgr.ko
 
 if ! loaded; then
   # 1) 先装 ksud（必须在模块恢复 enforcing 之前）
