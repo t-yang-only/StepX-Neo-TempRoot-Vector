@@ -188,6 +188,6 @@ GitHub《Active Malware or Exploits》原文（2026-12 抓取，节选）：
 
 候选仓库名（按推荐顺序）：
 
-1. `StepX-Neo-TempRoot-Vector` — 直白，覆盖三段链路。
+1. `StepX-Neo-TempRoot-Vector` — 直白，覆盖三段链路（当前已扩到第四段：应用侧可用性，见 [APPS_应用可用性故障史.md](APPS_应用可用性故障史.md)）。
 2. `StepX-Neo-Root-Lab` — 更偏研究记录，弱化「工具」感。
 3. `PZ261A-TempRoot-Notes` — 以设备代号命名，检索性好。
