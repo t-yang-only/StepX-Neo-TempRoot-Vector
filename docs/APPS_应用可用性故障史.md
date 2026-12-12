@@ -50,7 +50,7 @@ X 的登录态与站点侧验证票据都落在应用自己的 WebView 存储里
 /data/data/com.twitter.android/app_webview/Default/Cookies-journal
 ```
 
-`Cookies` 是 SQLite 库，本机实测其中存在两条**过期但仍在**的记录：`twitter.com` 的 `cf_clearance`（1560 B）与 `cf_chl_rc_ni`。
+`Cookies` 是 SQLite 库，本机实测其中存在两条**过期但仍在**的记录：`twitter.com` 的 `cf_clearance`（约 1.5 KB 的一条记录）与 `cf_chl_rc_ni`。
 
 为什么会导致死循环：站点看到「带着一个已失效的 clearance」，判定为疑似重放，于是要求重新验证；验证通过时客户端要写新票据，但旧票据的写入/覆盖没有落地（WebView 还在用打开时读进内存的那份），下一跳又带着旧的进去——**验证页 → 旧票据 → 验证页**。
 
@@ -58,7 +58,7 @@ X 的登录态与站点侧验证票据都落在应用自己的 WebView 存储里
 
 ### 3.3 根因 B：系统代理残留
 
-`settings get global http_proxy` 指向 `127.0.0.1:<port>`，而主机侧 `adb reverse --list` 是**空的**——也就是说手机里挂着一条指向本机某端口的系统代理，而那个端口后面什么都没有。所有走系统代理的应用因此报：
+故障期间，`settings get global http_proxy` 读到的是 `127.0.0.1:<port>`，而主机侧 `adb reverse --list` 是**空的**——也就是说手机里挂着一条指向本机某端口的系统代理，而那个端口后面什么都没有。所有走系统代理的应用因此报：
 
 ```
 java.net.ConnectException: Failed to connect to /127.0.0.1:<port>
