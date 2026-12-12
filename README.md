@@ -88,7 +88,7 @@ scripts/
 - ab33 与参考库的 ab26 内核布局一致：260 个符号地址逐条相同，仅新增 `ksys_unshare`（模块 UND 需要）。
 - Vector 2.2 (3080) 在临时 root 下激活；健康三项（SELinux 策略 / 系统框架注入 / Dex 优化器包装）全绿。
 - 框架重启必然拖死 `audiohalservice.qti`；bind 补丁可规避（冷启动自动还原）。
-- `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 对 Duck/Momo 的判据有效。
+- `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 减少 SELinux 状态类可见痕迹（自测口径与基线见 HIDING 文档，不针对任何具体检测产品）。
 
 **未验证 / 结构性不可行**
 

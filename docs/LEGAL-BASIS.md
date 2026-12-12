@@ -179,7 +179,7 @@ GitHub Acceptable Use Policies 的「Active malware or exploits」一节明确�
 6. DMCA §1201 现行（2024 轮）手机 root 豁免的存续与措辞。
 7. EAR §734.7「published」例外对 4D004 / 4E001.c 的适用边界。
 8. 中国《出口管制法》与《两用物项出口管制条例》对「公开发表的技术资料」的豁免路径。
-9. KernelSU / LSPosed / Vector 各自的准确许可证标识（将来发 Releases 时必须逐个核对）。
+9. KernelSU / LSPosed / Vector 各自的准确许可证标识（若将来分发时必须逐个核对；本库当前不分发）。
 10. GitHub AUP 的逐字原文与页面版本。
 
 ## 7. 如果将来要发二进制

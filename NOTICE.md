@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [woshigenm / CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO) | 引用其方法与结构 | **GPL-2.0** | 利用链上游源码与根因分析 |
 | [wsztdd-ui / StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) | 目录组织与方法参考 | **GPL-2.0** | 设备适配层的公开研究记录 |
-| KernelSU / SukiSU（内核模块） | 由用户自备或 Releases | **GPL-2.0** | 预编译模块遵循其项目许可 |
+| KernelSU / SukiSU（内核模块） | 由用户自备（本库不发布） | **GPL-2.0** | 预编译模块遵循其项目许可 |
 | NeoZygisk（JingMatrix） | 第三方模块 | 按其仓库许可 | Zygote 注入实现 |
 | Vector（JingMatrix） | 第三方模块 | 按其仓库许可 | Xposed 兼容框架 |
 | Zygisk-Next | 第三方模块 | 按其仓库许可 | Zygisk 实现 |
