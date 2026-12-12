@@ -36,21 +36,39 @@
 | 启动/收尾脚本 | 本库版本 | `scripts/*.sh` | 本库（A 类） | GPL-2.0 | **是** |
 | 厂商固件 | `1.1.0.0`（incremental 33，2026-12-08） | 不适用 | 设备/官方渠道 | 厂商版权 | 否（C 类） |
 
-HMA 是可选的自测组件，不是 root 或 Vector 的必要条件；本库不对任何具体检测产品作规避承诺。第三方“一键 root / 一键隐藏”壳不在本复现路径内，不要用它们替代上面的组件。
+HMA 是可选的自测组件，不是 root 或 Vector 的必要条件；**具体模板/应用清单不在本库**，本库只到机制与自测级，不承诺具体隐藏效果。第三方“一键 root / 一键隐藏”壳不在本复现路径内，不要用它们替代上面的组件。
 
 ## 3. 获取与配对
 
-### 3.1 管理器与 ko 必须同源
+### 3.1 管理器、ksud 与 ko 的配对
 
-`prepko.sh` 会从**当前已安装的管理器**里抽取 `ksud` 与 `kernelsu_mgr.ko`，并生成 `profile.<manager>.json`。管理器与 ko 不是同一构建时，可能被预检拒绝，或点火后 `ksud` 行为异常。
+`prepko.sh` 会从**当前已安装的管理器**里抽取 `ksud` 与 `kernelsu_mgr.ko`，并生成 `profile.<manager>.json`。它仍要跑，因为 `ksud` 与 profile 由这一步提供；但 `kernelsu_mgr.ko`（404,928 B）**不是**本库 261 符号表对应的模块。
 
-```sh
-# 管理器包名必须与 exp 的 --ksu-manager 一致
-adb shell "echo me.weishu.kernelsu > /data/local/tmp/oneroot/mgr"
-adb shell "sh /data/local/tmp/oneroot/prepko.sh"
+工作路径固定为：
+
+```text
+exp (d1109c72…) + kernelsu.ko (67c5d9e9…) + device/ko-syms.txt (f1b070fb…)
 ```
 
-产物：`ksud_mgr`、`kernelsu_mgr.ko`、`profile.me.weishu.kernelsu.json`。先跑 `prepko.sh`，再点火；顺序反了会用到上一轮或缺失的 ko。
+`kernelsu_mgr.ko` 与 `device/ko-syms.txt` 混配会在 `exp` 预检处报 `ko-syms precheck failed rc=2`。
+
+```sh
+# 1) 管理器包名必须与 exp 的 --ksu-manager 一致
+adb shell "echo me.weishu.kernelsu > /data/local/tmp/oneroot/mgr"
+
+# 2) 推送随包 ko（不是 prepko 产物）
+adb push artifacts/kernelsu.ko /data/local/tmp/oneroot/kernelsu.ko
+
+# 3) 抽 ksud/profile（准备阶段）
+adb shell "sh /data/local/tmp/oneroot/prepko.sh"
+
+# 4) 关键：prepko 默认把 ko.path 指向 kernelsu_mgr.ko，覆盖为随包 ko
+adb shell "echo /data/local/tmp/oneroot/kernelsu.ko > /data/local/tmp/oneroot/ko.path"
+adb shell "cat /data/local/tmp/oneroot/ko.path"
+# 期望：/data/local/tmp/oneroot/kernelsu.ko
+```
+
+产物：`ksud_mgr`、`kernelsu_mgr.ko`、`profile.me.weishu.kernelsu.json`。`ksud` 与 profile 用于点火；`kernelsu_mgr.ko` 只作回退，不作为主路径。
 
 ### 3.2 `exp`
 
@@ -65,13 +83,34 @@ adb shell "sh /data/local/tmp/oneroot/prepko.sh"
 - Vector 的 sepolicy 目录默认是 `zygisk_vector`；首次启用前先应用 `sepolicy.rule`，否则会出现 `libzygisk.so not found` 的假故障。
 - HMA 装好后在 Vector 的模块管理里启用；若首页仍显示未激活，再让 `system_server` 重新 fork（见 [VECTOR 手册](../docs/VECTOR_LSPosed手册.md) §2）。
 
+### 3.4 精确载荷与预检
+
+- [`ARTIFACTS.md`](ARTIFACTS.md) 记录 5 个必需文件的来源与 SHA-256；[`artifacts.sha256`](artifacts.sha256) 可直接 `sha256sum -c`。
+- [`preflight.sh`](preflight.sh) 只读检查设备基线、管理器 APK、`device/profile.json`、`ko-syms.txt`、`exp`、`kernelsu.ko` 和 `ko.path`；不执行 `exp`、不写设备。
+- 载荷放在 `artifacts/`（已被 `.gitignore` 整目录忽略），不要提交：
+
+```text
+artifacts/
+  exp
+  kernelsu.ko
+  managers/KernelSU_v3.3.1_32680-release.apk
+  modules/Vector-v2.2-3080-Release.zip
+  modules/NeoZygisk-v2.4-289-release.zip
+```
+
+```sh
+sha256sum -c environment/artifacts.sha256
+ARTIFACTS_DIR="$PWD/artifacts" sh environment/preflight.sh --local-only --full
+ARTIFACTS_DIR="$PWD/artifacts" sh environment/preflight.sh --full --check-ko-path
+```
+
 ## 4. 安装顺序（每次开机）
 
 > 完整命令、点火参数和失败分诊在 [ROOT 手册](../docs/ROOT_临时root手册.md) 与 [SAFE-SEQUENCE](../docs/SAFE-SEQUENCE.md)。本节只给顺序，避免把参数抄错。
 
 1. 正常开机，等系统完全起来；锁屏静置 2–3 分钟，不要碰屏幕。
-2. 推送本轮所需文件：`exp`、`device/profile.json`、`device/ko-syms.txt`、`scripts/prepko.sh`、`scripts/finish.sh`、`scripts/audio_softreboot_fix.sh`。
-3. 写 `mgr` 文件 → 跑 `prepko.sh` → 按 ROOT 手册 §3 点火（关键参数是 `CVE99491_SPRAY=skb` 与 `--profile profile.<manager>.json`）。
+2. 推送本轮所需文件：`exp`、`artifacts/kernelsu.ko`、`device/profile.json`、`device/ko-syms.txt`、`scripts/prepko.sh`、`scripts/finish.sh`、`scripts/audio_softreboot_fix.sh`。
+3. 写 `mgr` 文件 → 跑 `prepko.sh` → **把 `ko.path` 覆盖为 `/data/local/tmp/oneroot/kernelsu.ko`** → 按 ROOT 手册 §3 点火（关键参数是 `CVE99491_SPRAY=skb` 与 `--profile profile.<manager>.json`）。
 4. 判据：`su -c id` 返回 `uid=0(root)` 且 `context=u:r:ksu:s0`；`lsmod` 含 `kernelsu`。
 5. 跑 `finish.sh`；如果接下来要重启框架/用户态，先跑 `audio_softreboot_fix.sh`。
 6. 安装并启用 NeoZygisk，再安装并启用 Vector；跑 `scripts/enable-vector.sh`；按 [VECTOR 手册](../docs/VECTOR_LSPosed手册.md) §3 核对健康三项。
@@ -79,13 +118,15 @@ adb shell "sh /data/local/tmp/oneroot/prepko.sh"
 
 **不要**在一次开机里叠加多个隐藏模块、Zygisk 实现或来源不明的“一键修复”。它们会互相覆盖，且失败后很难判断是哪一层的问题。
 
+> `prepko.sh` 默认把 `ko.path` 指向 `kernelsu_mgr.ko`（404,928 B），与 `ko-syms.txt` 不配对；不覆盖会报 `ko-syms precheck failed rc=2`。
+
 ## 5. 复现等级
 
 | 等级 | 你需要什么 | 能保证什么 | 不能保证什么 |
 |---|---|---|---|
 | L1 文档级 | 本库文档 + 同型号设备 | 能核对基线、版本、判据和失败分诊 | 不能证明你的设备能点火 |
-| L2 组件级 | 自己的临时 root + 表中同版本组件 | 能复现模块启用、Vector 注入与隐藏配置的主路径 | 管理器/ko/exp 的具体构建可能不同，偏移与行为可能有差异 |
-| L3 逐字节级 | 与本机完全相同的 `exp` / `kernelsu.ko` / 管理器构建 | 才谈得上“同一套样本”的复现 | 本库不分发这些文件，也不对来源不明的副本背书 |
+| L2 组件级 | 自己的临时 root + 表中同版本组件 + 载荷哈希匹配 | 能复现模块启用与 Vector 注入的主路径；隐藏只到机制/自测 | 不保证具体隐藏效果；管理器/ko/exp 的具体构建可能不同，偏移与行为可能有差异 |
+| L3 逐字节级 | 与本机完全相同的 `exp`（`d1109c72…`）/ `kernelsu.ko`（`67c5d9e9…`）/ 管理器（`b4a059ac…`） | 才谈得上“同一套样本”的复现 | 本库不分发这些文件，也不对来源不明的副本背书 |
 
 本库的默认可验证范围是 **L1 + L2**。L3 需要你自己持有同一批二进制并逐项比对哈希；没有哈希与来源记录，不要声称 L3。
 
@@ -94,7 +135,7 @@ adb shell "sh /data/local/tmp/oneroot/prepko.sh"
 | 内容 | 原因 | 如何自备 |
 |---|---|---|
 | `exp`（CVE-2026-99491 利用程序） | B 类；武器化程度高 | 从公开 CVE 的上游项目取得/构建；仅本人设备 |
-| `kernelsu.ko` / `kernelsu_mgr.ko` | B 类；内核模块 | 从你使用的管理器/上游构建；与管理器同源 |
+| `kernelsu.ko` / `kernelsu_mgr.ko` | B 类；内核模块 | 主路径用 `kernelsu.ko`（500,656 B，与 261 符号表同源）；`kernelsu_mgr.ko` 仅作回退 |
 | 管理器 APK、`ksud` | B/C 类；专有或来源复杂 | 从管理器官方渠道取得；`prepko.sh` 运行时提取 |
 | Vector / NeoZygisk / HMA 的模块包或 APK | B 类；第三方权利 | 从各自上游 release 取得，保留原许可与来源 |
 | 厂商固件 `update.zip` / `boot.img` / `init_boot` / `Image` / `vmlinux` | C 类；厂商版权 | 从本人设备或官方渠道取得 |
@@ -104,6 +145,10 @@ adb shell "sh /data/local/tmp/oneroot/prepko.sh"
 ## 7. 校验命令
 
 ```sh
+# 0) 必需载荷（artifacts/ 已按 3.4 放置）
+sha256sum -c environment/artifacts.sha256
+ARTIFACTS_DIR="$PWD/artifacts" sh environment/preflight.sh --local-only --full
+
 # 1) 本库自带的配对输入
 sha256sum device/profile.json device/ko-syms.txt
 # 期望：
@@ -135,9 +180,11 @@ adb shell getenforce
 - 临时 root 不跨重启；Vector 不自启；框架重启会拖死音频 HAL，先打音频补丁。
 - 本机无 fastboot；恢复手段只有系统内 adb、安全模式、恢复出厂。
 - 本目录是复现说明，不是软件分发点，也不构成对任何第三方检测产品的规避承诺。
+- HMA 的具体模板/应用清单不在本库；本库只到机制与自测级，不承诺具体隐藏效果。
 
 ## 9. 变更记录
 
 | 日期 | 变更 |
 |---|---|
 | 2026-12-12 | 初版：锁定 ab33 基线与 KernelSU v3.3.1 / Vector 2.2 / NeoZygisk 2.4 / HMA 3.8.3-520；明确 B/C 类不随库分发。 |
+| 2026-12-12 | 增加 `ARTIFACTS.md` / `artifacts.sha256` / `preflight.sh`；修正 `kernelsu.ko` 500,656 与 `ko-syms.txt` 的配对，`kernelsu_mgr.ko` 仅作回退；HMA 明确为机制级。 |

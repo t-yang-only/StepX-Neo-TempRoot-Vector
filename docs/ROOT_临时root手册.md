@@ -16,13 +16,15 @@
 ## 1. 前置
 
 - 已安装任一 KernelSU 系管理器（本机验证：`me.weishu.kernelsu` v3.3.1 / 32680）。
-- 已准备：`exp`、`profile.<manager>.json`、`ko-syms.txt`（261 符号）、`prepko.sh`、`finish.sh`、`audio_softreboot_fix.sh`。
+- 已准备：`exp`、`kernelsu.ko`（**500,656 B，与 `device/ko-syms.txt` 261 符号同源**）、`profile.<manager>.json`、`ko-syms.txt`、`prepko.sh`、`finish.sh`、`audio_softreboot_fix.sh`。
+- `prepko.sh` 抽出的 `kernelsu_mgr.ko`（404,928 B）**不与本库 261 符号表配对**；它只用于提供 `ksud` 与 profile，不作为主路径的 ko。
 - 部署目录固定 `/data/local/tmp/oneroot/`。
 
 ## 2. 准备（每次开机前）
 
 ```sh
 adb push exp                 /data/local/tmp/oneroot/
+adb push artifacts/kernelsu.ko /data/local/tmp/oneroot/kernelsu.ko
 adb push device/profile.json /data/local/tmp/oneroot/profile.json
 adb push device/ko-syms.txt  /data/local/tmp/oneroot/ko-syms.txt
 adb push scripts/prepko.sh   /data/local/tmp/oneroot/
@@ -35,6 +37,12 @@ adb shell "echo me.weishu.kernelsu > /data/local/tmp/oneroot/mgr"
 
 # 先抽 ksud/ko 并生成 profile.<manager>.json（必须在 exp 之前；每次点火前跑一次）
 adb shell "sh /data/local/tmp/oneroot/prepko.sh"
+
+# prepko 会把 ko.path 指向 kernelsu_mgr.ko（404,928 B），
+# 它与 device/ko-syms.txt（261 符号）不是同一套；点火前必须指回随包 ko。
+adb shell "echo /data/local/tmp/oneroot/kernelsu.ko > /data/local/tmp/oneroot/ko.path"
+adb shell "cat /data/local/tmp/oneroot/ko.path"
+# 期望：/data/local/tmp/oneroot/kernelsu.ko
 ```
 
 > 脚本必须是 **LF**。从 Windows 检出的 CRLF 会让 `sh` 报 `syntax error: unexpected 'in'`。
@@ -88,6 +96,7 @@ adb shell "su -c 'sh /data/local/tmp/oneroot/audio_softreboot_fix.sh'"
 | 6 | 失败后 exp 进程还在 | 它持有 anchor | **不要 kill**，重启清理 |
 | 7 | `finish.sh` 报日志目录不存在 | `/sdcard/Download/stepx-root/` 未建 | `mkdir -p` 后再跑，属无害 |
 | 8 | 没有 `allow_shell` 参数 | 本机模块未导出该参数 | 不影响；`su` 对 adb shell 已可用 |
+| 9 | `ko-syms precheck failed rc=2` | `ko.path` 仍指向 `kernelsu_mgr.ko`（404,928 B），与 261 符号表不配对 | 覆盖 `ko.path` 为 `kernelsu.ko` 后重新点火 |
 
 ## 6. 版本对照（ab33 vs 参考库 ab26）
 
@@ -103,9 +112,13 @@ adb shell "su -c 'sh /data/local/tmp/oneroot/audio_softreboot_fix.sh'"
 boot.img     cec2dc146260d44742e205a1bc1ad075440156bb99ddb03d336d1eccd80406c2
 Image        3798174524b68b36f591d6a4617b9ae7ae2a24c05711842b1d8ba9c37e634ac3
 vmlinux.elf  2047e936f2924ab3e35ecfaff11872c0daba0a80ebc96ab70525a810ec5c64f3
+exp          d1109c7223060d87e4ddd8ffcea5f66d3e4426d42743218f812ff371064bdaab
+kernelsu.ko  67c5d9e9026c52ff4c9b2e681aa81d1884160282ecef71bfa72f53e7a8c211e7
 ko-syms.txt  f1b070fb008657b51fd46fd6b81fb909ab103a6e36a0ddac629073746f2d00cb
 profile.json a53647563d35d361f20c0dc020e9acbedb67b31d8be42967c555fb9456ae40e2
 ```
+
+完整载荷哈希与预检命令见 [environment/ARTIFACTS.md](../environment/ARTIFACTS.md)；这些文件只校验、不入库。
 
 ## 8. 恢复
 

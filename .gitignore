@@ -25,6 +25,9 @@ manager.apk
 *.apk
 !apk/README.md
 
+# 本地复现载荷（只校验哈希，整目录不入库）
+artifacts/
+
 # 密钥与凭据
 .env
 .env.*
