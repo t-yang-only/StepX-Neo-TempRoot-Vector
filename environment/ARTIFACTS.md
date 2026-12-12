@@ -6,11 +6,11 @@
 
 | 路径 | 大小 | SHA-256 | 角色 / 来源 | 本库分发 |
 |---|---:|---|---|---|
-| `artifacts/exp` | 556,704 B | `d1109c7223060d87e4ddd8ffcea5f66d3e4426d42743218f812ff371064bdaab` | CVE-2026-99491 的 ab33 配对构建；在 `StepX-oneroot-3.33-ab33.apk` 的 `assets/exp` 中同哈希。来源：公开参考库 / 上游项目。 | 否 |
+| `artifacts/exp` | 556,704 B | `d1109c7223060d87e4ddd8ffcea5f66d3e4426d42743218f812ff371064bdaab` | CVE-2026-99491 的 ab33 配对构建；在 `StepX-oneroot-3.33-ab33.apk` 的 `assets/exp` 中同哈希。来源：[wsztdd-ui/StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) / 上游 [woshigenm/CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO)。 | 否 |
 | `artifacts/kernelsu.ko` | 500,656 B | `67c5d9e9026c52ff4c9b2e681aa81d1884160282ecef71bfa72f53e7a8c211e7` | **主路径模块**；与 `device/ko-syms.txt`（261 符号）同源。在 `StepX-oneroot-3.33-ab33.apk` 的 `assets/kernelsu.ko` 中同哈希。 | 否 |
-| `artifacts/managers/KernelSU_v3.3.1_32680-release.apk` | 13,637,206 B | `b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450` | 官方 KernelSU v3.3.1 (32680)；含 `lib/arm64-v8a/libksud.so`（4,990,848 B）。来源：上游 release。 | 否 |
-| `artifacts/modules/Vector-v2.2-3080-Release.zip` | 9,316,843 B | `9ee8323575d615f7b3f1076ff60b2a63a49390ef11881b52632311a37f6f79cc` | Vector v2.2 (3080)；上游 JingMatrix/Vector。 | 否 |
-| `artifacts/modules/NeoZygisk-v2.4-289-release.zip` | 2,401,208 B | `93a1425c67bb89f58a0dcb9fc823ec93f6472214f221e667a70b67c6a6e061a1` | NeoZygisk v2.4 (289)；上游 JingMatrix/NeoZygisk。 | 否 |
+| `artifacts/managers/KernelSU_v3.3.1_32680-release.apk` | 13,637,206 B | `b4a059ace71de2fa65cc7f12b1c58d55fc23ab25e057ee4230ce779742abe450` | 官方 KernelSU v3.3.1 (32680)；含 `lib/arm64-v8a/libksud.so`（4,990,848 B）。来源：[tiann/KernelSU](https://github.com/tiann/KernelSU) release。 | 否 |
+| `artifacts/modules/Vector-v2.2-3080-Release.zip` | 9,316,843 B | `9ee8323575d615f7b3f1076ff60b2a63a49390ef11881b52632311a37f6f79cc` | Vector v2.2 (3080)；上游 [JingMatrix/Vector](https://github.com/JingMatrix/Vector)。 | 否 |
+| `artifacts/modules/NeoZygisk-v2.4-289-release.zip` | 2,401,208 B | `93a1425c67bb89f58a0dcb9fc823ec93f6472214f221e667a70b67c6a6e061a1` | NeoZygisk v2.4 (289)；上游 [JingMatrix/NeoZygisk](https://github.com/JingMatrix/NeoZygisk)。 | 否 |
 
 > `artifacts.sha256` 只列这 5 个必需文件。校验时先按 §3 放置，再在仓库根执行 `sha256sum -c environment/artifacts.sha256`。
 

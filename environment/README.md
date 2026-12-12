@@ -42,7 +42,7 @@ HMA 是可选的自测组件，不是 root 或 Vector 的必要条件；**具体
 
 ### 3.1 管理器、ksud 与 ko 的配对
 
-`prepko.sh` 会从**当前已安装的管理器**里抽取 `ksud` 与 `kernelsu_mgr.ko`，并生成 `profile.<manager>.json`。`ksud` 与 profile 需要这次执行；但 `kernelsu_mgr.ko`（404,928 B）**不是**本库 261 符号表对应的模块。
+`prepko.sh` 会从**当前已安装的管理器**里抽取 `ksud` 与 `kernelsu_mgr.ko`，并生成 `profile.<manager>.json`。它仍要跑，因为 `ksud` 与 profile 由这一步提供；但 `kernelsu_mgr.ko`（404,928 B）**不是**本库 261 符号表对应的模块。
 
 工作路径固定为：
 
