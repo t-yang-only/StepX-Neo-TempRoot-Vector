@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-12",
+  "scope": {
+    "device": "PZ261A / pandora / SM8845",
+    "android": "16 (SDK 36)",
+    "build": "BQ2A.260122.002-BP2A.250705.008 release-keys",
+    "incremental": "33",
+    "kernelRelease": "6.12.58-android16-6-g6eb1fd3c6de8-ab33-4k",
+    "bootloader": {
+      "locked": true,
+      "verifiedBootState": "green",
+      "slot": "_b"
+    },
+    "fastboot": "unavailable",
+    "rootModel": "CVE-2026-99491 late-load KernelSU LKM; not persistent across reboot"
+  },
+  "components": [
+    {
+      "id": "kernelsu-manager",
+      "name": "KernelSU Manager",
+      "version": "v3.3.1 (32680-5)",
+      "package": "me.weishu.kernelsu",
+      "source": "https://github.com/tiann/KernelSU",
+      "sourceKind": "upstream",
+      "license": "GPL-2.0",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "manager UI versionName/versionCode",
+        "apksigner verify --print-certs",
+        "sha256 recorded locally"
+      ],
+      "notes": "自定义构建；必须与 prepko.sh 抽出的 kernelsu_mgr.ko 同源。"
+    },
+    {
+      "id": "kernelsu-lkm",
+      "name": "KernelSU LKM",
+      "version": "matching the manager build",
+      "package": "kernel module: kernelsu",
+      "source": "https://github.com/tiann/KernelSU",
+      "sourceKind": "built",
+      "license": "GPL-2.0",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "lsmod contains kernelsu",
+        "prepko.sh generated kernelsu_mgr.ko"
+      ],
+      "notes": "由管理器或上游构建；不要与不同管理器的 ko 混用。"
+    },
+    {
+      "id": "cve-2026-99491-exp",
+      "name": "CVE-2026-99491 exp",
+      "version": "matching ab33 build",
+      "package": null,
+      "source": "public CVE upstream",
+      "sourceKind": "public-cve",
+      "license": "see upstream",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "sha256 recorded locally",
+        "file size and provenance recorded"
+      ],
+      "notes": "仅本人拥有并有权处置的设备；本库不提供利用源码或编译产物。"
+    },
+    {
+      "id": "vector",
+      "name": "Vector",
+      "version": "v2.2 (3080-88f8e1fa-JingMatrix-Vector)",
+      "package": "module: zygisk_vector (verify your install)",
+      "source": "https://github.com/JingMatrix/Vector",
+      "sourceKind": "upstream",
+      "license": "see upstream",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "module.prop version",
+        "Vector UI shows 2.2 (3080) API 102",
+        "logcat: Injected Vector framework into system_server"
+      ],
+      "notes": "先应用 sepolicy.rule，再起 daemon；模块 id 以安装为准。"
+    },
+    {
+      "id": "neozygisk",
+      "name": "NeoZygisk",
+      "version": "v2.4 (289-08080ef-release)",
+      "package": "module: zygisksu",
+      "source": "https://github.com/JingMatrix/NeoZygisk",
+      "sourceKind": "upstream",
+      "license": "see upstream",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "module.prop version",
+        "KernelSU module list shows enabled"
+      ],
+      "notes": "模块 id 不是 zygisksu 时改 enable-vector.sh 的 ZMOD。"
+    },
+    {
+      "id": "hma",
+      "name": "Hide My Applist (HMA)",
+      "version": "3.8.3-520",
+      "package": "verify your install",
+      "source": "https://github.com/Dr-TSNG/Hide-My-Applist",
+      "sourceKind": "upstream",
+      "license": "see upstream",
+      "distribution": "not-included",
+      "required": false,
+      "verification": [
+        "HMA UI: 模块已激活 [3.8.3-520]",
+        "HMA UI: 系统服务运行中 [104]"
+      ],
+      "notes": "可选自测组件；不构成对任何检测产品的规避承诺。"
+    },
+    {
+      "id": "vendor-firmware",
+      "name": "Vendor firmware",
+      "version": "1.1.0.0 (incremental 33, 2026-12-08)",
+      "package": null,
+      "source": "device vendor / official channel",
+      "sourceKind": "vendor",
+      "license": "vendor copyright",
+      "distribution": "not-included",
+      "required": true,
+      "verification": [
+        "getprop ro.build.version.incremental = 33",
+        "kernel release matches"
+      ],
+      "notes": "C 类；只从本人设备或官方渠道取得。"
+    }
+  ],
+  "repoInputs": [
+    {
+      "path": "device/profile.json",
+      "sha256": "a53647563d35d361f20c0dc020e9acbedb67b31d8be42967c555fb9456ae40e2",
+      "role": "kernel profile for ab33"
+    },
+    {
+      "path": "device/ko-syms.txt",
+      "sha256": "f1b070fb008657b51fd46fd6b81fb909ab103a6e36a0ddac629073746f2d00cb",
+      "role": "261 KernelSU symbols"
+    }
+  ],
+  "notDistributed": [
+    "CVE-2026-99491 exp and any compiled exploit",
+    "kernelsu.ko / kernelsu_mgr.ko",
+    "KernelSU manager APK and ksud",
+    "Vector / NeoZygisk / HMA module packages or APKs",
+    "vendor update.zip / boot.img / init_boot / Image / vmlinux",
+    "one-click root or hiding APKs",
+    "device logs, unredacted screenshots, serial numbers, keys"
+  ],
+  "installOrder": [
+    {
+      "step": 1,
+      "action": "boot and wait 2-3 minutes without touching the screen",
+      "doc": "docs/ROOT_临时root手册.md"
+    },
+    {
+      "step": 2,
+      "action": "push exp, profile.json, ko-syms.txt, prepko.sh, finish.sh, audio_softreboot_fix.sh",
+      "doc": "docs/ROOT_临时root手册.md"
+    },
+    {
+      "step": 3,
+      "action": "write mgr, run prepko.sh, then run exp with CVE99491_SPRAY=skb and the generated profile",
+      "doc": "docs/ROOT_临时root手册.md"
+    },
+    {
+      "step": 4,
+      "action": "verify su -c id and lsmod | grep kernelsu",
+      "doc": "docs/EVIDENCE.md"
+    },
+    {
+      "step": 5,
+      "action": "run finish.sh; run audio_softreboot_fix.sh before any framework restart",
+      "doc": "docs/AUDIO_HAL_软重启修复.md"
+    },
+    {
+      "step": 6,
+      "action": "install and enable NeoZygisk, then Vector; run enable-vector.sh; check health items",
+      "doc": "docs/VECTOR_LSPosed手册.md"
+    },
+    {
+      "step": 7,
+      "action": "optional: install HMA and enable it in Vector",
+      "doc": "docs/HIDING_暴露面收敛.md"
+    }
+  ],
+  "reproductionLevels": {
+    "L1": {
+      "name": "document-level",
+      "requires": [
+        "this repository",
+        "same device model"
+      ],
+      "guarantees": [
+        "baseline and version checks",
+        "failure triage"
+      ],
+      "doesNotGuarantee": [
+        "root success"
+      ]
+    },
+    "L2": {
+      "name": "component-level",
+      "requires": [
+        "your own temporary root",
+        "same component versions"
+      ],
+      "guarantees": [
+        "module enablement",
+        "Vector injection main path"
+      ],
+      "doesNotGuarantee": [
+        "bit-identical manager/ko/exp behavior"
+      ]
+    },
+    "L3": {
+      "name": "bit-identical",
+      "requires": [
+        "same exp / kernelsu.ko / manager builds",
+        "recorded sha256 and provenance"
+      ],
+      "guarantees": [
+        "same sample set"
+      ],
+      "doesNotGuarantee": [
+        "anything without hashes and provenance"
+      ]
+    }
+  },
+  "references": [
+    "docs/RISK-AND-LEGAL.md",
+    "docs/LEGAL-BASIS.md",
+    "docs/CONTENT-POLICY.md",
+    "docs/AUTHORIZED-USE.md",
+    "docs/SAFE-SEQUENCE.md",
+    "docs/EVIDENCE.md",
+    "docs/ROOT_临时root手册.md",
+    "docs/VECTOR_LSPosed手册.md",
+    "docs/HIDING_暴露面收敛.md",
+    "docs/AUDIO_HAL_软重启修复.md"
+  ]
+}

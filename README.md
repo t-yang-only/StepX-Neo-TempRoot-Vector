@@ -93,6 +93,9 @@ scripts/
   enable-vector.sh        开机后拉起 monitor → sepolicy → daemon → zygote
   audio_softreboot_fix.sh 音频 HAL bind 补丁（会话内有效）
   prepko.sh               从本机已装管理器提取 ksud 并生成 per-manager profile
+environment/
+  README.md               复现环境：版本、来源、安装顺序、校验（不含软件本体）
+  manifest.json           机器可读的版本锁定与分发状态
 ```
 
 ## 已验证 / 未验证（不要混用）
@@ -115,6 +118,8 @@ scripts/
 ## 不随库分发
 
 `update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
+
+复现所需的软件版本、上游来源、安装顺序与校验方式见 [environment/README.md](environment/README.md)；软件本体仍按 B/C 类政策不随库分发。
 
 ## 合规依据
 
