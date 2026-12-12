@@ -60,14 +60,16 @@
 
 ### 4.1 取得临时 root（只点火，不装模块）
 
-按 [ROOT_临时root手册.md](ROOT_临时root手册.md) §2–§4 执行。推送 `exp`、`profile.json`、`ko-syms.txt`、`prepko.sh`、`finish.sh`、`audio_softreboot_fix.sh` 到 `/data/local/tmp/oneroot/` 并把脚本转 LF 后，关键顺序是：
+按 [ROOT_临时root手册.md](ROOT_临时root手册.md) §2–§4 执行。推送 `exp`、`kernelsu.ko`、`profile.json`、`ko-syms.txt`、`prepko.sh`、`finish.sh`、`audio_softreboot_fix.sh` 到 `/data/local/tmp/oneroot/` 并把脚本转 LF 后，关键顺序是：
 
 ```sh
 adb shell "echo me.weishu.kernelsu > /data/local/tmp/oneroot/mgr"
 adb shell "sh /data/local/tmp/oneroot/prepko.sh"
+adb shell "echo /data/local/tmp/oneroot/kernelsu.ko > /data/local/tmp/oneroot/ko.path"
+adb shell "cat /data/local/tmp/oneroot/ko.path"
 ```
 
-`prepko.sh` 生成 `ksud_mgr`、`kernelsu_mgr.ko` 与 `profile.me.weishu.kernelsu.json`；随后按 ROOT 手册 §3 原样执行点火命令（关键是 `CVE99491_SPRAY=skb` 与 `--profile profile.me.weishu.kernelsu.json`）。
+`prepko.sh` 生成 `ksud_mgr`、`kernelsu_mgr.ko`（404,928 B，**不与本库 261 符号表配对，只作回退**）与 `profile.me.weishu.kernelsu.json`；点火前必须把 `ko.path` 覆盖为 `kernelsu.ko`（500,656 B，与 261 符号表同源）。随后按 ROOT 手册 §3 原样执行点火命令（关键是 `CVE99491_SPRAY=skb` 与 `--profile profile.me.weishu.kernelsu.json`）。
 
 判据：
 
