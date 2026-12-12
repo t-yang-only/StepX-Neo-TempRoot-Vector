@@ -72,6 +72,10 @@ device_prop() {
   adb shell getprop "$1" 2>/dev/null | tr -d "\r" | head -n 1
 }
 
+device_exists() {
+  adb shell test -f "$1" >/dev/null 2>&1
+}
+
 check_prop() {
   name=$1
   want=$2
@@ -181,6 +185,27 @@ if [ "$LOCAL_ONLY" = "0" ] && [ "$DEVICE_OK" = "1" ]; then
       */kernelsu_mgr.ko) say_fail "ko.path -> kernelsu_mgr.ko; overwrite it with /data/local/tmp/oneroot/kernelsu.ko" ;;
       *) say_warn "ko.path=$kp (expected /data/local/tmp/oneroot/kernelsu.ko)" ;;
     esac
+  fi
+
+  if device_exists /data/local/tmp/oneroot/exp; then
+    got=$(device_sha /data/local/tmp/oneroot/exp || true)
+    if [ "$got" = "$EXP_SHA" ]; then
+      say_pass "device exp sha256"
+    else
+      say_fail "device exp sha256 got=$got want=$EXP_SHA"
+    fi
+  else
+    say_warn "device exp not pushed yet"
+  fi
+  if device_exists /data/local/tmp/oneroot/kernelsu.ko; then
+    got=$(device_sha /data/local/tmp/oneroot/kernelsu.ko || true)
+    if [ "$got" = "$KO_SHA" ]; then
+      say_pass "device kernelsu.ko sha256"
+    else
+      say_fail "device kernelsu.ko sha256 got=$got want=$KO_SHA"
+    fi
+  else
+    say_warn "device kernelsu.ko not pushed yet"
   fi
 elif [ "$CHECK_KO_PATH" = "1" ]; then
   say_warn "--check-ko-path skipped in --local-only mode"
