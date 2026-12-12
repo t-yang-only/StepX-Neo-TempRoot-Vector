@@ -16,18 +16,25 @@
 ## 1. 前置
 
 - 已安装任一 KernelSU 系管理器（本机验证：`me.weishu.kernelsu` v3.3.1 / 32680）。
-- 已准备：`exp`、`profile.<manager>.json`、`ko-syms.txt`（261 符号）、`prepko.sh`、`finish.sh`。
+- 已准备：`exp`、`profile.<manager>.json`、`ko-syms.txt`（261 符号）、`prepko.sh`、`finish.sh`、`audio_softreboot_fix.sh`。
 - 部署目录固定 `/data/local/tmp/oneroot/`。
 
 ## 2. 准备（每次开机前）
 
 ```sh
 adb push exp                 /data/local/tmp/oneroot/
-adb push device/profile.json /data/local/tmp/oneroot/profile.me.weishu.kernelsu.json
+adb push device/profile.json /data/local/tmp/oneroot/profile.json
 adb push device/ko-syms.txt  /data/local/tmp/oneroot/ko-syms.txt
 adb push scripts/prepko.sh   /data/local/tmp/oneroot/
 adb push scripts/finish.sh   /data/local/tmp/oneroot/
+adb push scripts/audio_softreboot_fix.sh /data/local/tmp/oneroot/
 adb shell "chmod 755 /data/local/tmp/oneroot/exp /data/local/tmp/oneroot/*.sh"
+
+# 管理器包名：prepko.sh 与 finish.sh 都读这个文件，必须与 exp 的 --ksu-manager 一致
+adb shell "echo me.weishu.kernelsu > /data/local/tmp/oneroot/mgr"
+
+# 先抽 ksud/ko 并生成 profile.<manager>.json（必须在 exp 之前；每次点火前跑一次）
+adb shell "sh /data/local/tmp/oneroot/prepko.sh"
 ```
 
 > 脚本必须是 **LF**。从 Windows 检出的 CRLF 会让 `sh` 报 `syntax error: unexpected 'in'`。

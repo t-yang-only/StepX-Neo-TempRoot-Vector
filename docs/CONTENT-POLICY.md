@@ -15,6 +15,7 @@
 | 路径 | 类 | 说明 |
 |---|---|---|
 | `README.md` / `docs/*.md` | A | 研究记录与操作手册 |
+| `docs/images/*.png` | A | 实机截图：已裁状态栏、去元数据、无设备标识；Vector 截图未转载第三方头像 |
 | `device/profile.json` | A | 内核地址/偏移，事实数据，不含厂商代码 |
 | `device/ko-syms.txt` | A | 符号名 + 地址 |
 | `scripts/enable-vector.sh` | A | 自写启动序列 |
@@ -117,6 +118,8 @@ git filter-repo --invert-paths --path <file> --force
 | 应用内文本 | 账号名、会话标题、手机号、订单号 | 打码或换测试数据重截 |
 | 文件管理器 | 绝对路径、用户名、挂载点 | 只截应用内界面，不截带路径的列表 |
 | 终端 | `adb devices` 输出（含序列号）、`getprop` 输出 | 用占位符替换后重截 |
+
+> 本库当前 4 张截图的实际处理：顶部 150 px 状态栏整体裁除；原始 JPEG 无 EXIF，输出 PNG 仅含 `IHDR/IDAT/IEND`；KernelSU 截图的内核串/系统指纹由持有人打码；Vector 截图只保留激活状态与版本号，未转载第三方贡献者头像。清单与 SHA-256 见 [EVIDENCE.md](EVIDENCE.md)。
 
 ### 7.3 上游子库 / vendored 依赖：不整仓复制
 

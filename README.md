@@ -53,6 +53,19 @@
 | 恢复通道 | 只有系统内 adb / 安全模式 / 恢复出厂；**没有** fastboot 兜底 |
 | 临时 root 产物 | `su -c id` → `uid=0(root) context=u:r:ksu:s0`，KernelSU 模块 live |
 
+## 实机证据
+
+四张实机截图（状态栏已裁、元数据已清、未转载第三方头像）与逐项判据、复现前置、失败分诊见 [实机证据与复现](docs/EVIDENCE.md)。截图只证明界面状态，不针对任何具体检测产品；KernelSU 截图中的内核串与系统指纹已由持有人打码。
+
+<p align="center">
+  <img src="docs/images/vector-activated.png" width="300" alt="Vector 已激活 2.2 (3080) · API 102" />
+  <img src="docs/images/kernelsu-lkm.png" width="300" alt="KernelSU LKM 越狱模式，管理器 v3.3.1 (32680-5)" />
+</p>
+<p align="center">
+  <img src="docs/images/ksu-modules.png" width="300" alt="KernelSU 模块：Vector 2.2 与 NeoZygisk 2.4" />
+  <img src="docs/images/hma-activated.png" width="300" alt="HMA 模块已激活 3.8.3-520" />
+</p>
+
 ## 目录结构
 
 ```
@@ -67,10 +80,12 @@ docs/
   CONTENT-POLICY.md       内容分级与发布清单（A/B/C 三类）
   PUBLISH-CHECKLIST.md    公开前 go/no-go 检查表
   SAFE-SEQUENCE.md        ★ 安全操作顺序：先低风险 root → 立即备份 → 再动模块/框架
+  EVIDENCE.md             ★ 实机证据、复现前置与判据（含 4 张脱敏截图）
   ROOT_临时root手册.md     从零/日常重打 root 的完整流程
   VECTOR_LSPosed手册.md    临时 root 下 Vector 的启动序列与两个「未激活」根因
   HIDING_暴露面收敛.md     隐藏 root 的机制说明与自测方法
   AUDIO_HAL_软重启修复.md   框架重启拖死音频 HAL 的根因与 bind 补丁
+  images/                  实机截图（已裁状态栏、去元数据；哈希见 EVIDENCE.md）
 device/
   profile.json            本机内核 profile（地址/偏移，不含厂商二进制）
   ko-syms.txt             KernelSU late-load 所需 261 符号表
