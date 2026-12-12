@@ -25,7 +25,7 @@
 
 | 组件 | 本机验证版本 | 包名 / 模块 id | 上游 / 来源 | 许可 | 本库分发 |
 |---|---|---|---|---|---|
-| KernelSU 管理器 | `v3.3.1 (32680-5)`，构建标记“自定义” | `me.weishu.kernelsu` | <https://github.com/tiann/KernelSU> | GPL-2.0 | 否 |
+| KernelSU 管理器 | `v3.3.1 (32680-5)`，构建标记“自定义” | `me.weishu.kernelsu` | <https://github.com/tiann/KernelSU> | 见管理器声明 | 否 |
 | KernelSU LKM | 与上述管理器同源 | `kernelsu` | 由管理器/上游构建 | GPL-2.0 | 否 |
 | CVE-2026-99491 `exp` | 与 ab33 配对的构建 | 无 | 公开 CVE 的上游项目 | 见上游 | 否 |
 | Vector | `v2.2 (3080-88f8e1fa-JingMatrix-Vector)` | 模块目录 `zygisk_vector`（以你的安装为准） | <https://github.com/JingMatrix/Vector> | 见上游 | 否 |

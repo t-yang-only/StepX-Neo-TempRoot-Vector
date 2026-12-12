@@ -23,7 +23,7 @@
       "package": "me.weishu.kernelsu",
       "source": "https://github.com/tiann/KernelSU",
       "sourceKind": "upstream",
-      "license": "GPL-2.0",
+      "license": "see manager distribution terms",
       "distribution": "not-included",
       "required": true,
       "verification": [
@@ -31,7 +31,7 @@
         "apksigner verify --print-certs",
         "sha256 recorded locally"
       ],
-      "notes": "自定义构建；必须与 prepko.sh 抽出的 kernelsu_mgr.ko 同源。"
+      "notes": "自定义构建；必须与 prepko.sh 抽出的 kernelsu_mgr.ko 同源。管理器 APK 的许可以其分发声明为准。"
     },
     {
       "id": "kernelsu-lkm",
