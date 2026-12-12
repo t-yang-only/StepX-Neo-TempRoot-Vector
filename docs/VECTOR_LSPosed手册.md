@@ -2,6 +2,7 @@
 
 > 前置：已用 [临时 root 手册](ROOT_临时root手册.md) 拿到 root；模块 `zygisksu` + `zygisk_vector` 已安装；`org.matrix.vector.manager` 已装。
 > 状态：本机实测通过（Vector 2.2 / 3080 / API 102，健康三项全绿，自建 Xposed 模块 hook 生效）。
+> 另一套框架（LSPosed）的「框架在跑但管理器没装」见 [LSPosed 管理器：安装与激活验证](LSPOSED_管理器安装与激活验证.md)。
 
 ## 0. 一句话
 

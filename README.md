@@ -84,6 +84,7 @@ docs/
   EVIDENCE.md             ★ 实机证据、复现前置与判据（含 4 张脱敏截图）
   ROOT_临时root手册.md     从零/日常重打 root 的完整流程
   VECTOR_LSPosed手册.md    临时 root 下 Vector 的启动序列与两个「未激活」根因
+  LSPOSED_管理器安装与激活验证.md  LSPosed 侧「框架在跑但管理器没装」的补齐与自证
   APPS_应用可用性故障史.md  ★ 应用侧三段故障（X/Google、微信、模块载入）与五级判据阶梯
   HIDING_暴露面收敛.md     隐藏 root 的机制说明与自测方法
   AUDIO_HAL_软重启修复.md   框架重启拖死音频 HAL 的根因与 bind 补丁
@@ -110,6 +111,7 @@ environment/
 - 临时 root 点火成功，`oracle hit` → `swap 1` → `ksu ready` 全链路；失败路径（`oracle miss`）也复现过。
 - ab33 与参考库的 ab26 内核布局一致：260 个符号地址逐条相同，仅新增 `ksys_unshare`（模块 UND 需要）。
 - Vector 2.2 (3080) 在临时 root 下激活；健康三项（SELinux 策略 / 系统框架注入 / Dex 优化器包装）全绿。
+- LSPosed 侧（另一套模块）：框架已在运行（`lspctl status` 报 API 102 / System server connected），补装管理器后界面显示「已激活」，框架日志出现 `Loaded manager, skipping next steps`；安装前后音频基线不变。详见 [LSPosed 管理器安装与激活验证](docs/LSPOSED_管理器安装与激活验证.md)。
 - 框架重启必然拖死 `audiohalservice.qti`；bind 补丁可规避（冷启动自动还原）。
 - `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 减少 SELinux 状态类可见痕迹（自测口径与基线见 HIDING 文档，不针对任何具体检测产品）。
 - 应用侧：X 的验证页死循环（WebView 内陈旧 `cf_clearance`）与系统代理残留在同轮内分别定位并清理，X/Google 恢复；微信「进不去钱包」实为账号被踢下线（进程落点 `LoginSmsUI`），本人重新登录后恢复。模块侧只到「框架通道通、目标模块未证实」。详见 [应用侧故障史](docs/APPS_应用可用性故障史.md)。
