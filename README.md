@@ -38,6 +38,7 @@
 | 1. 临时 root | 用 CVE-2026-99491（wacom HID sibling `touch_input` UAF）取得内核任意写，late-load KernelSU LKM | ✅ 实机验证 | 不跨重启；每 boot 只有一次点火机会 |
 | 2. 暴露面收敛 | `su_compat` 路径重定向、`selinux_hide`、mount namespace / DenyList、包名黑名单核对 | ✅ 实机验证 | 与「管理器必须装着」存在结构性矛盾 |
 | 3. Vector(LSPosed) | Zygisk-Next/NeoZygisk 注入 + Vector daemon + 框架注入 system_server | ✅ 实机验证 | 临时 root 下不自启，每次开机需按固定顺序拉起 |
+| 4. 应用侧可用性 | X / Google / 微信 的故障分层、代理残留清理、模块载入判据 | ✅ 实机验证（X/Google、微信）；框架通道 ✅ / 目标模块 ⚠️ 未证实 | 依赖当次开机的临时 root 与框架 |
 
 本仓库是**独立研究记录**，不是参考仓库的 fork。方法、目录组织与设备适配思路参考了 [wsztdd-ui/StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) 与上游 [woshigenm/CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO)（均 GPL-2.0），差异见 [NOTICE.md](NOTICE.md)。
 
@@ -83,6 +84,7 @@ docs/
   EVIDENCE.md             ★ 实机证据、复现前置与判据（含 4 张脱敏截图）
   ROOT_临时root手册.md     从零/日常重打 root 的完整流程
   VECTOR_LSPosed手册.md    临时 root 下 Vector 的启动序列与两个「未激活」根因
+  APPS_应用可用性故障史.md  ★ 应用侧三段故障（X/Google、微信、模块载入）与五级判据阶梯
   HIDING_暴露面收敛.md     隐藏 root 的机制说明与自测方法
   AUDIO_HAL_软重启修复.md   框架重启拖死音频 HAL 的根因与 bind 补丁
   images/                  实机截图（已裁状态栏、去元数据；哈希见 EVIDENCE.md）
@@ -110,6 +112,7 @@ environment/
 - Vector 2.2 (3080) 在临时 root 下激活；健康三项（SELinux 策略 / 系统框架注入 / Dex 优化器包装）全绿。
 - 框架重启必然拖死 `audiohalservice.qti`；bind 补丁可规避（冷启动自动还原）。
 - `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 减少 SELinux 状态类可见痕迹（自测口径与基线见 HIDING 文档，不针对任何具体检测产品）。
+- 应用侧：X 的验证页死循环（WebView 内陈旧 `cf_clearance`）与系统代理残留在同轮内分别定位并清理，X/Google 恢复；微信「进不去钱包」实为账号被踢下线（进程落点 `LoginSmsUI`），本人重新登录后恢复。模块侧只到「框架通道通、目标模块未证实」。详见 [应用侧故障史](docs/APPS_应用可用性故障史.md)。
 
 **未验证 / 结构性不可行**
 
