@@ -31,14 +31,15 @@
 
 ## 这是什么
 
-一条在**Bootloader 锁死、无 fastboot 通道**的量产机上成立的链路，前三段在内核/框架层，第四段是应用侧可用性；全部在本机实机验证并留有证据：
+一条在**Bootloader 锁死、无 fastboot 通道**的量产机上成立的链路，前三段在内核/框架层，第四段是 GMS/Play 商店（附加），第五段是应用侧可用性；各段均有实机记录，合并稿的验证边界见对应文档：
 
 | 段 | 做了什么 | 状态 | 关键限制 |
 |---|---|---|---|
 | 1. 临时 root | 用 CVE-2026-99491（wacom HID sibling `touch_input` UAF）取得内核任意写，late-load KernelSU LKM | ✅ 实机验证 | 不跨重启；每 boot 只有一次点火机会 |
 | 2. 暴露面收敛 | `su_compat` 路径重定向、`selinux_hide`、mount namespace / DenyList、包名黑名单核对 | ✅ 实机验证 | 与「管理器必须装着」存在结构性矛盾 |
 | 3. Vector(LSPosed) | Zygisk-Next/NeoZygisk 注入 + Vector daemon + 框架注入 system_server | ✅ 实机验证 | 临时 root 下不自启，每次开机需按固定顺序拉起 |
-| 4. 应用侧可用性 | X / Google / 微信 的故障分层、代理残留清理、模块载入判据 | ✅ 实机验证（X/Google、微信）；框架通道 ✅ / 目标模块 ⚠️ 未证实 | 依赖当次开机的临时 root 与框架 |
+| 4. GMS/Play 商店（附加） | tmpfs + overlayfs 把自备 MindTheGapps 载荷合并到 `/product`、`/system_ext`，重启 zygote 触发 PMS 重扫；本机补充 `/data/app` 副本与 `MANAGE_USERS` 检查 | ✅ 实机验证（会话内；上游方法 + 本机补充） | 冷重启还原；不随库分发 GMS 载荷；需境外网络与音频 HAL 补丁 |
+| 5. 应用侧可用性 | X / Google / 微信 的故障分层、代理残留清理、模块载入判据 | ✅ 实机验证（X/Google、微信）；框架通道 ✅ / 目标模块 ⚠️ 未证实 | 依赖当次开机的临时 root 与框架 |
 
 本仓库是**独立研究记录**，不是参考仓库的 fork。方法、目录组织与设备适配思路参考了 [wsztdd-ui/StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) 与上游 [woshigenm/CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO)（均 GPL-2.0），差异见 [NOTICE.md](NOTICE.md)。
 
@@ -88,6 +89,7 @@ docs/
   APPS_应用可用性故障史.md  ★ 应用侧三段故障（X/Google、微信、模块载入）与五级判据阶梯
   HIDING_暴露面收敛.md     隐藏 root 的机制说明与自测方法
   AUDIO_HAL_软重启修复.md   框架重启拖死音频 HAL 的根因与 bind 补丁
+  GMS_临时系统化.md        GMS/Play 商店会话内 overlay 方法与 Play 商店闪退补充（用户自备载荷）
   images/                  实机截图（已裁状态栏、去元数据；哈希见 EVIDENCE.md）
 device/
   profile.json            本机内核 profile（地址/偏移，不含厂商二进制）
@@ -95,6 +97,8 @@ device/
 scripts/
   enable-vector.sh        开机后拉起 monitor → sepolicy → daemon → zygote
   audio_softreboot_fix.sh 音频 HAL bind 补丁（会话内有效）
+  gms_up.sh               挂载 GMS tmpfs + overlay（不下载/不分发载荷）
+  gms_status.sh           只读核对四个包、商店入口、/data/app 副本与 MANAGE_USERS
   prepko.sh               从本机已装管理器提取 ksud 并生成 per-manager profile
 environment/
   README.md               复现环境：版本、来源、安装顺序、校验（不含软件本体）
@@ -113,6 +117,7 @@ environment/
 - Vector 2.2 (3080) 在临时 root 下激活；健康三项（SELinux 策略 / 系统框架注入 / Dex 优化器包装）全绿。
 - LSPosed 侧（另一套模块）：框架已在运行（`lspctl status` 报 API 102 / System server connected），补装管理器后界面显示「已激活」，框架日志出现 `Loaded manager, skipping next steps`；安装前后音频基线不变。详见 [LSPosed 管理器安装与激活验证](docs/LSPOSED_管理器安装与激活验证.md)。
 - 框架重启必然拖死 `audiohalservice.qti`；bind 补丁可规避（冷启动自动还原）。
+- GMS/Play 商店：上游 TianSC7 的 tmpfs+overlay 方法（自备 MindTheGapps 16.0.0 arm64）在其 PZ261A 上实机验证；本机补充的 Play 商店闪退修复（`/data/app` 副本、`MANAGE_USERS`、zygote 重扫）见 [GMS 临时系统化](docs/GMS_临时系统化.md)。合并稿未重新跑整链。
 - `su_compat=0` 后 `/system/bin/su` 从 app 视角消失；`selinux_hide` 减少 SELinux 状态类可见痕迹（自测口径与基线见 HIDING 文档，不针对任何具体检测产品）。
 - 应用侧：X 的验证页死循环（WebView 内陈旧 `cf_clearance`）与系统代理残留在同轮内分别定位并清理，X/Google 恢复；微信「进不去钱包」实为账号被踢下线（进程落点 `LoginSmsUI`），本人重新登录后恢复。模块侧只到「框架通道通、目标模块未证实」。详见 [应用侧故障史](docs/APPS_应用可用性故障史.md)。
 
@@ -125,7 +130,7 @@ environment/
 
 ## 不随库分发
 
-`update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
+`update.zip` / `boot.img` / `Image` / `vmlinux.elf` / `vmlinux.btf`（厂商版权）、管理器专有 `ksud`（由 `prepko.sh` 从你自己的管理器提取）、GMS/GApps 载荷（MindTheGapps 等，Google/第三方版权，用户自备）、设备序列号与运行日志。原因与自备方法见 [NOTICE.md](NOTICE.md)。
 
 复现所需的软件版本、上游来源、安装顺序与校验方式见 [environment/README.md](environment/README.md)；精确载荷哈希与 ko 配对见 [environment/ARTIFACTS.md](environment/ARTIFACTS.md)；软件本体仍按 B/C 类政策不随库分发。
 

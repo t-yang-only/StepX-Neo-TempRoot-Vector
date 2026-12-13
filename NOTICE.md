@@ -6,6 +6,7 @@
 |---|---|---|---|
 | [woshigenm / CVE-2026-99491-FANXIAOCHAO](https://github.com/woshigenm/CVE-2026-99491-FANXIAOCHAO) | 引用其方法与结构 | **GPL-2.0** | 利用链上游源码与根因分析 |
 | [wsztdd-ui / StepX-Neo-CVE-2026-99491](https://github.com/wsztdd-ui/StepX-Neo-CVE-2026-99491) | 目录组织与方法参考 | **GPL-2.0** | 设备适配层的公开研究记录 |
+| [TianSC7 / StepX-Neo-TempRoot-Vector](https://github.com/TianSC7/StepX-Neo-TempRoot-Vector/tree/docs/gms-temporary-play-store) | GMS overlay 方法与文档结构参考（commit `85e663b`） | **GPL-2.0** | 本库 GMS 文档基于其 `docs/GMS_临时系统化.md` 整理；补充段为本机实测 |
 | KernelSU / SukiSU（内核模块） | 由用户自备（本库不发布） | **GPL-2.0** | 预编译模块遵循其项目许可 |
 | NeoZygisk（JingMatrix） | 第三方模块 | 按其仓库许可 | Zygote 注入实现 |
 | Vector（JingMatrix） | 第三方模块 | 按其仓库许可 | Xposed 兼容框架 |
@@ -24,6 +25,7 @@
 | `boot.img` / `Image` | 厂商内核二进制（版权） | 从自己的 OTA `payload.bin` 提取 |
 | `vmlinux.elf` / `vmlinux.btf` | 由厂商内核派生的符号/BTF | 用 kallsyms 从 `Image` 恢复 |
 | 管理器 `ksud` / `manager.apk` | 专有 | `prepko.sh` 运行时从你自己的管理器提取 |
+| GMS/GApps 载荷（MindTheGapps 等） | Google/第三方版权 | 从官方/项目渠道自行取得，自行确认许可 |
 | 设备运行日志 / 未脱敏截图 | 含序列号/路径/账号，隐私 | 无（不公开） |
 
 ## 本机固件与产物校验（供自备核对）

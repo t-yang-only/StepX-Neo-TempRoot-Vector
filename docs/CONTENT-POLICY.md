@@ -15,16 +15,20 @@
 | 路径 | 类 | 说明 |
 |---|---|---|
 | `README.md` / `docs/*.md` | A | 研究记录与操作手册 |
+| `docs/GMS_临时系统化.md` | A | 方法记录，不含 GMS 载荷 |
 | `docs/images/*.png` | A | 实机截图：已裁状态栏、去元数据、无设备标识；Vector 截图未转载第三方头像 |
 | `device/profile.json` | A | 内核地址/偏移，事实数据，不含厂商代码 |
 | `device/ko-syms.txt` | A | 符号名 + 地址 |
 | `scripts/enable-vector.sh` | A | 自写启动序列 |
 | `scripts/audio_softreboot_fix.sh` | A | 自写 bind 补丁（不整份复制厂商 xml） |
+| `scripts/gms_up.sh` | A | 自写挂载脚本，不下载/不分发载荷 |
+| `scripts/gms_status.sh` | A | 只读状态探针（含 /data/app 副本与 MANAGE_USERS 检查） |
 | `scripts/prepko.sh` | A | 从用户本机管理器提取 ksud，本身不含专有件 |
 | `binaries/exp`（本库未收录） | B | GPL，武器化；本库不发布 |
 | `binaries/kernelsu.ko`（本库未收录） | B | GPL；本库不发布 |
 | `apk/*.apk`（本库未收录） | B | 本库不发布；仅源码留档 |
 | 第三方模块 zip（本库未收录） | B | 本库不发布；如在他处转载须保留原许可与来源链接 |
+| GMS/GApps 载荷（MindTheGapps 等，本库未收录） | C | Google/第三方版权；用户自备，不随库分发 |
 | `update.zip` / `boot.img` / `Image` / `vmlinux.*` | C | 厂商版权 |
 | `ksud` / `manager.apk` / 混淆库 | C | 专有 |
 | 设备日志 / 截图含序列号 | C | 个人信息 |
